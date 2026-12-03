@@ -1,0 +1,91 @@
+{
+  "content_note": "本文件中的谜题道具、记录和人物关系均为虚构原型文本，不代表已考证的敦煌或于阗史实。",
+  "visual": {
+    "title": "修复残缺宴席图",
+    "instruction": "拖动四块残片到宴席图的空位，并旋转碎片。观察边缘纹样与相邻图案，让连续的水纹接到水盏，弧形花纹接到桌沿。",
+    "fragment_names": ["水纹残片", "莲瓣残片", "山形残片", "卷云残片"],
+    "slot_names": ["西侧席位", "宴席中央", "东侧屏风", "画面上缘"],
+    "solution_slots": [1, 0, 3, 2],
+    "solution_rotations": [0, 1, 0, 3],
+    "slot_edge_clues": ["右侧水纹接邻位；下侧花瓣接邻位", "左侧水纹接邻位；下侧山形接邻位", "上侧花瓣接邻位；右侧卷云接邻位", "上侧卷云接邻位"],
+    "edge_names": {"water": "水纹", "flower": "花瓣", "mountain": "山形", "cloud": "卷云", "rim": "金边"},
+    "fragment_edges": [["rim", "mountain", "water", "rim"], ["rim", "water", "flower", "rim"], ["rim", "cloud", "rim", "rim"], ["flower", "cloud", "rim", "rim"]],
+    "feedback": ["边缘还未接合。先看相邻空位提示，让相同纹样相接。", "重新检查转向：碎片旋转后，四条边的图案也会改变位置。", "提示：水纹与花瓣在上排相连，山形和卷云延续到下排。"],
+    "revealed_clue": {
+      "id": "mural_route",
+      "name": "修复后的宴席图",
+      "description": "修复后的虚构宴席图中，西侧席位旁保留着货袋轮廓，席位外的纹样延伸向一处水源与亭状建筑。",
+      "investigation": "图像恢复后，西侧席位旁出现货袋轮廓，外侧纹样连向水源与亭状建筑。",
+      "category": "视觉线索"
+    }
+  },
+  "cipher": {
+    "title": "拓印与符号破译",
+    "instruction": "先对照两页行旅记录里重复出现的图形和词语，再为拓印符号建立含义。符号在本谜题中固定对应同一含义。",
+    "symbols": [
+      {"id": "spiral", "glyph": "❧", "options": ["西", "东", "北", "南"], "answer": "西", "clue_id": "rubbing_spiral", "description": "卷曲纹样拓印符号"},
+      {"id": "wave", "glyph": "≋", "options": ["山", "水", "城", "林"], "answer": "水", "clue_id": "rubbing_wave", "description": "连续波纹拓印符号"},
+      {"id": "arch", "glyph": "⌂", "options": ["市", "门", "亭", "桥"], "answer": "亭", "clue_id": "rubbing_arch", "description": "亭状轮廓拓印符号"}
+    ],
+    "feedback": ["有一个符号对应与行记不一致。找出同一符号在两段文字中的重复位置。", "比对行记甲的方向与水源文字，再看行记乙中重复出现的波纹和建筑符号。", "提示：同一符号的含义不变；“水”在两段文字里都和波纹符号相邻。"],
+    "records": [
+      {"title": "行记残页甲", "text": "商队离开城门，沿西侧路线前行，傍晚在水边停歇。", "symbols": ["spiral", "wave"]},
+      {"title": "行记残页乙", "text": "水旁有一座亭，过往行人会在那里歇脚。", "symbols": ["wave", "arch"]}
+    ],
+    "cipher_sequence": ["spiral", "wave", "arch"],
+    "decoded_clue": {
+      "id": "decoded_message",
+      "name": "拓印解读结果",
+      "description": "反复出现的符号组合可读作‘西 · 水 · 亭’。这是本谜题虚构的图形记录，指向西侧水源旁的亭。",
+      "investigation": "拓印组合与两页行记对照后，得到‘西 · 水 · 亭’。",
+      "category": "破译线索"
+    }
+  },
+  "logic": {
+    "title": "根据证据定位",
+    "instruction": "结合已收集的方向、地貌与符号信息。先把支持结论的证据放入推理栏，再在地图上标出符合全部条件的地点。",
+    "evidence_ids": ["caravan_mark", "waterskin", "mural_route", "decoded_message"],
+    "locations": ["东侧城门", "西侧绿洲石亭", "北侧山道", "南侧集市"],
+    "correct_location": "西侧绿洲石亭",
+    "required_evidence": ["caravan_mark", "mural_route", "decoded_message"],
+    "feedback": [
+      "这组证据还不能同时确定方向、地貌和标记。检查行记拓印与修复图像之间是否互相印证。",
+      "你已找到部分条件。还需要至少三条独立线索共同支持地点。",
+      "对照货签路线、宴席图中的水源与亭状建筑，以及破译出的方向组合。"
+    ],
+    "revealed_clue": {
+      "id": "meeting_place",
+      "name": "可能的会面地点",
+      "description": "商队路线、修复图像和符号记录共同指向西侧绿洲石亭。该地点仅是谜题中的推断结果。",
+      "investigation": "多条证据交叉后，最符合记录的是西侧绿洲石亭。",
+      "category": "位置推理"
+    }
+  },
+  "relationship": {
+    "title": "整理人物关系证据",
+    "instruction": "从卡片中挑出能够相互印证的材料，放入关系分析栏，再判断这些材料最多能支持怎样的结论。文本均为虚构原型。",
+    "evidence": [
+      {"id": "host_note", "title": "女主人的便笺", "text": "若物件暂由我保管，待你下次经过时再取。"},
+      {"id": "goods_ledger", "title": "货物记录", "text": "一件物品暂寄宴席主人处；交还日期未记。"},
+      {"id": "merchant_note", "title": "商人的行记", "text": "那件东西还没有取回，等再次相见时再谈。"},
+      {"id": "mural_scene", "title": "共同场景", "text": "修复图像中，两人曾在同一席间交谈；图像不能说明关系性质。"}
+    ],
+    "required_evidence": ["host_note", "goods_ledger", "merchant_note"],
+    "conclusions": ["普通交易已经结束", "持续往来，并有未完成事项", "两人没有交集"],
+    "correct_conclusion": "持续往来，并有未完成事项",
+    "feedback": [
+      "这些材料还不能说明一项未完成的约定。留意是否有不同来源提到同一件未取回的物品。",
+      "部分证据互相呼应，但请再找一份独立记录确认往来仍在继续。",
+      "比较便笺、货物记录与行记中关于暂存、未取回和再次相见的描述。"
+    ]
+  },
+  "clues": [
+    {"id": "mural_route", "name": "修复后的宴席图", "status": "prototype", "description": "修复后的虚构宴席图中，西侧席位旁保留着货袋轮廓，席位外的纹样延伸向一处水源与亭状建筑。", "investigation": "图像恢复后，西侧席位旁出现货袋轮廓，外侧纹样连向水源与亭状建筑。", "category": "视觉线索"},
+    {"id": "decoded_message", "name": "拓印解读结果", "status": "prototype", "description": "反复出现的符号组合可读作‘西 · 水 · 亭’。这是本谜题虚构的图形记录，指向西侧水源旁的亭。", "investigation": "拓印组合与两页行记对照后，得到‘西 · 水 · 亭’。", "category": "破译线索"},
+    {"id": "meeting_place", "name": "可能的会面地点", "status": "prototype", "description": "商队路线、修复图像和符号记录共同指向西侧绿洲石亭。该地点仅是谜题中的推断结果。", "investigation": "多条证据交叉后，最符合记录的是西侧绿洲石亭。", "category": "位置推理"},
+    {"id": "rubbing_spiral", "name": "旋纹拓印", "status": "prototype", "description": "从壁画上拓下的旋纹符号；尚未解读。", "category": "符号拓印"},
+    {"id": "rubbing_wave", "name": "水波拓印", "status": "prototype", "description": "从壁画上拓下的连续波纹；尚未解读。", "category": "符号拓印"},
+    {"id": "rubbing_arch", "name": "亭形拓印", "status": "prototype", "description": "从壁画上拓下的亭状轮廓；尚未解读。", "category": "符号拓印"},
+    {"id": "wrapped_bundle", "name": "折痕明显的包布", "status": "prototype", "description": "石亭旁发现的一片包布，没有姓名或身份标记。它只能证明有人曾在此停留，无法确认物主。", "investigation": "包布有反复折叠的痕迹，边角沾着细沙。没有姓名、印记或足以确认物主的特征。", "category": "区域发现"}
+  ]
+}
