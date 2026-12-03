@@ -65,7 +65,14 @@
 - 移动布局：390px 宽视口通过，页面宽度无横向溢出。
 - 范围限制：网页沿用项目中的谜题与故事材料；场景美术目前为 CSS 占位图形，不含正式插画。Godot 原项目仍保留。
 - 静态发布包：`node scripts/build_web.mjs` 通过；生成的 `dist/` 包含入口页、脚本、样式、JSON 数据和思源宋体，根路径资源 HTTP 请求均返回 200。
-- GitHub Pages：自动发布工作流已准备并监听 `main`/`master`；尚未验证真实 GitHub Actions 发布，因为本机没有已授权 GitHub 账号或仓库远程地址。
+- GitHub Pages：自动发布工作流监听 `main`/`master`；真实 Actions 发布结果见下方公网发布记录。
+
+## 2026-12-04 GitHub Pages 公网发布
+- 仓库：`https://github.com/Liu-Hypatia/seeking-the-guests`，分支 `master`；首个项目提交：`39d69a8`。
+- GitHub Actions 首次运行因 Pages 尚未启用而失败；随后为仓库启用 Pages 的 Actions 模式并重新触发。
+- 发布运行 `47173644230`：成功。
+- 公网试玩：`https://liu-hypatia.github.io/seeking-the-guests/`。
+- 公网检查：首页显示“画壁寻客”，入口脚本、样式、三份游戏数据和 Noto Serif SC 字体均返回 HTTP 200。
 
 ## 2026-12-02 交互与字体复测
 - 引擎版本：Godot 4.5.1 stable（`4.5.1.stable.official.f62fdbde1`）。

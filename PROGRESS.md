@@ -58,4 +58,7 @@
 - 当前本地试玩地址：`http://127.0.0.1:4173/web/`。
 - 已新增 `scripts/build_web.mjs`，可生成根目录静态站点包 `dist/`；资源路径兼容 GitHub Pages 项目子路径。
 - 已准备 `.github/workflows/pages.yml`，连接仓库后可在 `main` 或 `master` 分支推送时自动构建并发布 GitHub Pages。
-- GitHub 发布尚未连接：当前项目无 Git remote，Git Credential Manager 中没有已授权账号；官方登录流程未返回设备验证码。待账号授权和目标仓库绑定后即可继续发布。
+- GitHub 连接与仓库绑定随后完成，网页已发布到 GitHub Pages，详见本节记录。
+- GitHub 仓库已绑定并推送首个提交 `39d69a8` 至 `Liu-Hypatia/seeking-the-guests` 的 `master` 分支。
+- GitHub Pages 已通过 Actions 发布；公开试玩地址：`https://liu-hypatia.github.io/seeking-the-guests/`。
+- 发布运行 `47173644230` 成功；公网首页、脚本、样式、线索/谜题/对话数据和字体均返回 HTTP 200。
