@@ -56,8 +56,10 @@ h3 { margin: 0; font-size: 16px; font-weight: 600; }
 .scene-head { padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--line); }
 .scene-stage { position: relative; flex: 1; min-height: 330px; overflow: hidden; display: grid; place-items: center; background: #70483d; border: 7px solid #8c6146; box-shadow: inset 0 0 0 3px var(--gold); }
 .mural-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.workshop-stage { background: #b69b73 url("../assets/art/restoration_workshop.png") center / cover no-repeat; }
-.workshop-stage .mural-image { inset: 8% 15% auto; width: 70%; height: 55%; object-fit: contain; border: 2px solid #9b7857; box-shadow: 0 8px 24px rgb(0 0 0 / 38%); }
+.workshop-layout { grid-template-columns: minmax(0, 1fr) minmax(210px, 270px); }
+.workshop-stage { background: #70483d; }
+.workshop-stage::before, .workshop-stage::after { display: none; }
+.workshop-stage .mural-image { object-fit: contain; }
 .scene-stage::before, .scene-stage::after { content: ""; position: absolute; pointer-events: none; }
 .scene-stage::before { inset: 18px; border: 1px solid rgb(224 193 129 / 65%); }
 .scene-stage::after { inset: 32px 12%; border-top: 1px solid rgb(224 193 129 / 44%); border-bottom: 1px solid rgb(224 193 129 / 44%); }
@@ -91,6 +93,7 @@ h3 { margin: 0; font-size: 16px; font-weight: 600; }
 .empty { color: #aaa595; padding: 12px 0; line-height: 1.8; }
 .menu-layout { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(320px, .8fr); gap: 20px; min-height: min(610px, calc(100vh - 245px)); }
 .cover-art { position: relative; overflow: hidden; display: grid; place-items: center; min-height: 390px; border: 7px solid #8c6146; outline: 1px solid var(--gold); outline-offset: -16px; background: #70483d; }
+.cover-reveal { width: 100%; padding: 0; color: inherit; }
 .cover-art .mural-image { object-fit: cover; }
 .cover-art .mural-arches { inset: 8% 5% 14%; }
 .cover-caption { position: absolute; bottom: 28px; z-index: 2; background: var(--surface-quiet); border: 1px solid var(--gold); padding: 12px 20px; text-align: center; }
@@ -124,17 +127,10 @@ h3 { margin: 0; font-size: 16px; font-weight: 600; }
 .evidence-illustration { display: block; width: min(100%, 580px); max-height: 340px; object-fit: contain; margin: 0 auto 16px; border: 1px solid #56675c; background: #f1e4c8; }
 .speaker { display: flex; align-items: center; gap: 9px; margin-bottom: 4px; color: var(--gold-bright); font-size: 14px; }
 .speaker-portrait { width: 38px; height: 38px; object-fit: cover; object-position: center 25%; border-radius: 50%; border: 1px solid var(--gold); }
-.puzzle-mural-preview { display: block; width: 100%; max-height: 260px; object-fit: cover; margin-bottom: 18px; border: 1px solid var(--gold); }
 .rubbing-icon { width: 34px; height: 42px; object-fit: contain; vertical-align: middle; }
 .relationship-art { display: block; width: 84px; height: 84px; object-fit: cover; margin-bottom: 10px; border: 1px solid var(--gold); }
 .clue-select.selected, .evidence-card.selected { border-color: var(--gold-bright); background: #34514a; box-shadow: inset 3px 0 var(--gold-bright); }
 .clue-select p, .evidence-card p, .record-card p { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
-.puzzle-workspace { display: grid; grid-template-columns: minmax(200px, .8fr) minmax(280px, 1.2fr); gap: 18px; }
-.fragment-list, .slots { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 9px; align-content: start; }
-.fragment, .slot { min-height: 100px; border: 1px dashed var(--gold); background: #294743; padding: 12px; text-align: center; display: grid; place-content: center; gap: 4px; cursor: pointer; }
-.fragment.selected, .slot.selected { border-style: solid; border-width: 2px; background: #395b52; }
-.fragment small, .slot small { color: var(--muted); }
-.fragment.dragging { opacity: .5; }
 .symbol-row { display: grid; grid-template-columns: 62px 1fr 190px; align-items: center; gap: 10px; border-bottom: 1px solid #51635a; padding: 12px 0; }
 .glyph { color: var(--gold-bright); font-size: 28px; text-align: center; }
 select { min-height: 42px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); padding: 8px; }
@@ -149,6 +145,8 @@ select { min-height: 42px; color: var(--ink); background: var(--surface); border
 @media (max-width: 1000px) {
   .layout { grid-template-columns: minmax(180px, .7fr) minmax(0, 1.7fr); }
   .layout > .sidebar:last-child { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .workshop-layout { grid-template-columns: minmax(0, 1fr) minmax(180px, .7fr); }
+  .workshop-layout > .sidebar:last-child { grid-column: auto; display: flex; }
   .trail-layout { grid-template-columns: minmax(190px, .7fr) minmax(300px, 1.3fr); }
   .trail-layout > .panel:last-child { grid-column: 1 / -1; }
 }
@@ -158,6 +156,7 @@ select { min-height: 42px; color: var(--ink); background: var(--surface); border
   .main { padding: 14px 12px 28px; }
   .page-heading { align-items: start; flex-direction: column; gap: 6px; }
   .menu-layout, .layout, .trail-layout { grid-template-columns: 1fr; }
+  .workshop-layout { grid-template-columns: 1fr; }
   .menu-layout { min-height: auto; }
   .cover-art { min-height: 290px; }
   .layout > .sidebar:last-child, .trail-layout > .panel:last-child { grid-column: auto; display: flex; }
@@ -165,7 +164,6 @@ select { min-height: 42px; color: var(--ink); background: var(--surface); border
   .scene-head { align-items: start; flex-direction: column; }
   .scene-foot { flex-direction: column; }
   .progress-steps { grid-template-columns: repeat(2, minmax(0,1fr)); }
-  .puzzle-workspace { grid-template-columns: 1fr; }
   .clue-grid, .evidence-cards, .record-grid { grid-template-columns: 1fr; }
   .symbol-row { grid-template-columns: 46px 1fr; }
   .symbol-row select { grid-column: 2; width: 100%; }

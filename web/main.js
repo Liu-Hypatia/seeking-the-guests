@@ -20,17 +20,16 @@ const clueArt = {
 const clues = new Map((clueData.clues || []).map((clue) => [clue.id, clue]));
 for (const clue of puzzleData.clues || []) clues.set(clue.id, clue);
 
-const puzzleOrder = ["visual", "cipher", "logic", "relationship"];
-const puzzleNames = { visual: "宴席残图修复", cipher: "拓印符号破译", logic: "地图位置推理", relationship: "人物关系还原" };
-const puzzleDigits = ["壹", "贰", "叁", "肆"];
+const puzzleOrder = ["cipher", "logic", "relationship"];
+const puzzleNames = { cipher: "拓印符号破译", logic: "地图位置推理", relationship: "人物关系还原" };
+const puzzleDigits = ["壹", "贰", "叁"];
 const state = freshState();
 
 function freshState() {
   return {
-    page: "menu", clues: new Set(), hostSpoken: false, briefing: false, trailUnlocked: false,
+    page: "menu", menuMuralVanished: false, clues: new Set(), hostSpoken: false, briefing: false, trailUnlocked: false,
     puzzles: new Set(), attempts: {}, symbols: new Set(), trust: 0, visitedTrail: false,
     dialogue: null, dialogueIndex: 0, selectedClues: new Set(), activePuzzle: null,
-    visualPlaced: Array(4).fill(null), visualRotations: Array(4).fill(0), selectedFragment: null,
     cipherAnswers: {}, logicEvidence: new Set(), relationshipEvidence: new Set(),
     endingIndex: 0, endingSeen: false, discoverySeen: false,
   };
@@ -51,7 +50,7 @@ function completePuzzle(id, clueId) {
   if (clueId) collect(clueId);
 }
 function puzzleOpen(id) {
-  if (id === "visual") return state.trailUnlocked;
+  if (id === puzzleOrder[0]) return state.trailUnlocked;
   const previousIndex = puzzleOrder.indexOf(id) - 1;
   return previousIndex >= 0 && state.puzzles.has(puzzleOrder[previousIndex]);
 }
@@ -69,7 +68,7 @@ function shell(content, title, location, showProgress = true) {
   const completed = progressCount();
   return `<div class="shell">
     <header class="topbar"><div class="brand">画壁寻客</div><div class="chapter">${escapeHtml(title)}</div>
-      <div class="top-actions"><span class="progress">${showProgress ? `第一卷调查 · ${completed}/4` : "第一卷 · 消失的宴席"}</span>
+      <div class="top-actions"><span class="progress">${showProgress ? `第一卷调查 · ${completed}/3` : "第一卷 · 消失的宴席"}</span>
       <button class="btn secondary" data-action="restart" aria-label="重新开始">重开</button></div>
     </header>${content}<footer class="footer-note">${escapeHtml(location)} · 原型谜题材料为虚构设计，不代表已考证史实</footer></div>`;
 }
@@ -81,7 +80,7 @@ function muralScene(hostOnly = false) {
 
 function renderMenu() {
   app.innerHTML = shell(`<main class="main"><div class="menu-layout">
-    <section class="cover-art">${muralScene()}<div class="cover-caption">宴席人物渐次淡去，只剩一席未完的故事。</div></section>
+    <button class="cover-art cover-reveal" data-action="menu-reveal" aria-label="${state.menuMuralVanished ? "宾客已经消失的宴席壁画" : "查看宴席壁画变化"}">${muralScene(state.menuMuralVanished)}</button>
     <section class="panel case-file"><span class="case-number">案件档案　001</span><h1 class="case-title">消失的宴席</h1>
       <p class="case-description">现代敦煌壁画修复师
 
@@ -94,15 +93,14 @@ function renderMenu() {
 
 function renderWorkshop() {
   const text = state.dialogue?.lines[state.dialogueIndex] || "修复室里只剩工作灯的微光。你正在检视一幅宴会壁画，画中宾客的轮廓比上次记录时淡了许多。";
-  app.innerHTML = shell(`<main class="main"><div class="page-heading"><h1>修复现场</h1><span class="eyebrow">现代 · 敦煌壁画修复室</span></div>
-    <div class="layout">
-      <aside class="sidebar"><section class="panel"><div class="panel-inner"><div class="panel-title"><h2>修复记录</h2></div><p class="task-copy">工作对象<br>宴会场景壁画</p><p class="copy">当前异常<br>画中宾客轮廓正在淡去。</p></div></section></aside>
-      <section class="panel scene"><div class="scene-head"><h2>宴会壁画　/　现场记录</h2><span class="eyebrow">画中人物状态异常</span></div>
-        <div class="scene-stage workshop-stage">${muralScene(state.dialogueIndex >= 2)}<div class="cover-caption">现代修复室中的壁画记录</div></div>
+  app.innerHTML = shell(`<main class="main"><div class="page-heading"><h1>修复现场</h1><span class="eyebrow">宴会壁画 · 异常记录</span></div>
+    <div class="layout workshop-layout">
+      <section class="panel scene"><div class="scene-head"><h2>宴会壁画　/　现场记录</h2></div>
+        <div class="scene-stage workshop-stage">${muralScene(true)}</div>
         <div class="scene-foot"><div class="dialogue" data-action="advance-dialogue"><span class="speaker">修复师</span><span class="dialogue-text">${escapeHtml(text)}<small>　点击任意位置继续</small></span></div>
         <button class="btn" data-action="workshop-next">${state.dialogueIndex < 2 ? "继续观察" : "触碰壁画，进入宴会厅"}</button></div>
       </section>
-      <aside class="sidebar"><section class="panel"><div class="panel-inner"><div class="panel-title"><h2>调查步骤</h2></div><p class="task-copy">01　检视异常<br><br>02　观察宴席变化<br><br>03　进入壁画世界</p></div></section></aside>
+      <aside class="sidebar"><section class="panel"><div class="panel-inner"><div class="panel-title"><h2>修复记录</h2></div><p class="task-copy">工作对象<br>宴会场景壁画</p></div></section></aside>
     </div></main>`, "第一幕 · 异变", "现代 · 壁画修复现场");
   if (!state.dialogue) state.dialogue = { speaker: "修复师", lines: [
     dialogueData.opening.intro, dialogueData.opening.anomaly, dialogueData.opening.only_host,
@@ -145,12 +143,12 @@ function renderTrail() {
     return `<div class="puzzle-step"><span class="puzzle-number">${puzzleDigits[index]}</span><div><strong>${escapeHtml(puzzleNames[id])}</strong><div class="puzzle-status">${done ? "已完成 · 线索已归档" : open ? "当前调查 · 可进入" : "待前序证据完成后开放"}</div></div><button class="btn ${open ? "" : "secondary"}" data-action="open-puzzle" data-id="${id}" ${open ? "" : "disabled"}>${done ? "查看" : open ? "开始" : "未解锁"}</button></div>`;
   }).join("");
   const evidence = [...state.clues].map((id) => clue(id));
-  const stageDesc = !state.trailUnlocked ? "尚未推得踪迹区域。" : finished < 4 ? `调查进度：${finished} / 4。按档案顺序逐关推进。` : "四关调查完成。材料支持两人曾保持往来，也有一件未了之事；其他经过仍不能确认。";
-  app.innerHTML = shell(`<main class="main"><div class="page-heading"><h1>于阗商人 · 踪迹调查</h1><span class="eyebrow">调查流程　${finished} / 4</span></div>
+  const stageDesc = !state.trailUnlocked ? "尚未推得踪迹区域。" : finished < 3 ? `调查进度：${finished} / 3。按档案顺序逐项推进。` : "三项调查完成。材料支持两人曾保持往来，也有一件未了之事；其他经过仍不能确认。";
+  app.innerHTML = shell(`<main class="main"><div class="page-heading"><h1>于阗商人 · 踪迹调查</h1><span class="eyebrow">调查流程　${finished} / 3</span></div>
     <div class="progress-steps">${puzzleOrder.map((id, index) => `<div class="step ${state.puzzles.has(id) ? "done" : id === currentId ? "active" : ""}">${puzzleDigits[index]}　${puzzleNames[id]}</div>`).join("")}</div>
     <div class="trail-scene-art"><img src="${art("trail_oasis.png")}" alt="西侧绿洲石亭与浅水" loading="lazy"></div>
     <div class="trail-layout">
-      <section class="panel"><div class="panel-inner"><div class="panel-title"><h2>案情简报</h2></div><p class="task-copy">${escapeHtml(stageDesc)}</p><p class="copy">先看图像，再读符号；位置有据后，再分析人物材料。</p>
+      <section class="panel"><div class="panel-inner"><div class="panel-title"><h2>案情简报</h2></div><p class="task-copy">${escapeHtml(stageDesc)}</p><p class="copy">先读符号与行记；位置有据后，再分析人物材料。</p>
         ${state.puzzles.has("logic") && !state.discoverySeen ? `<button class="btn wide" data-action="discovery">检查石亭遗留物</button>` : (state.discoverySeen ? `<p class="copy">遗留物已收入档案。</p>` : "")}
         ${state.puzzles.has("relationship") ? `<button class="btn wide" data-action="ending" style="margin-top:10px">${state.endingSeen ? "重看阶段性结尾" : "查看阶段性结尾"}</button>` : ""}
       </div></section>
@@ -260,107 +258,9 @@ function submitInference() {
 function openPuzzle(id) {
   if (!puzzleOpen(id)) return;
   state.activePuzzle = id;
-  if (id === "visual") return openVisualPuzzle();
   if (id === "cipher") return openCipherPuzzle();
   if (id === "logic") return openLogicPuzzle();
   openRelationshipPuzzle();
-}
-
-function openVisualPuzzle() {
-  const data = puzzleData.visual;
-  const names = data.fragment_names;
-  const slotNames = data.slot_names;
-  const edges = data.fragment_edges;
-  const edgeNames = data.edge_names;
-  const solutionSlots = data.solution_slots;
-  const rotations = data.solution_rotations;
-  if (!state.visualPlaced.some(Boolean)) state.visualPlaced = Array(4).fill(null);
-  let selected = state.selectedFragment;
-  const slotMarkup = () => state.visualPlaced.map((item, index) => `<button class="slot ${selected === index ? "selected" : ""}" data-slot="${index}" aria-label="${slotNames[index]}">${item ? `<strong>${escapeHtml(names[item.id])}</strong><small>${(item.rotation * 90)}°　${edgeNames[edges[item.id][0]]}</small>` : `<strong>${escapeHtml(slotNames[index])}</strong><small>${escapeHtml(data.slot_edge_clues[index])}</small><span>＋放置残片</span>`}</button>`).join("");
-  const fragmentMarkup = () => names.map((name, index) => {
-    const placedIndex = state.visualPlaced.findIndex((item) => item?.id === index);
-    const displayedRotation = placedIndex >= 0 ? state.visualPlaced[placedIndex].rotation : state.visualRotations[index];
-    const edgeText = edges[index].map((edge, side) => `${["上", "右", "下", "左"][(side + displayedRotation) % 4]}:${edgeNames[edge]}`).join("　");
-    return `<button class="fragment ${selected === index ? "selected" : ""}" draggable="true" data-fragment="${index}" ${placedIndex >= 0 ? "disabled" : ""}><strong>${escapeHtml(name)}</strong><small>${edgeText}</small></button>`;
-  }).join("");
-  const body = `<img class="puzzle-mural-preview" src="${art("banquet_mural_full.png")}" alt="待修复的宴席壁画" loading="lazy"><div class="puzzle-workspace"><section><h3>散落的壁画碎片</h3><p class="eyebrow">可拖动，或先点碎片再点放置槽</p><div class="fragment-list" id="fragment-list">${fragmentMarkup()}</div></section><section><h3>宴席图 · 放置槽</h3><p class="eyebrow">观察四边纹样，匹配连续图案</p><div class="slots" id="slots">${slotMarkup()}</div></section></div>`;
-  modalLayout(data.title, data.instruction, body, `<button class="btn secondary" data-rotate>旋转所选碎片 90°</button><button class="btn" data-check-visual>检查拼合</button>`);
-  const bodyNode = modal.querySelector(".modal-body");
-  bodyNode.addEventListener("click", (event) => {
-    const fragmentButton = event.target.closest("[data-fragment]");
-    const slotButton = event.target.closest("[data-slot]");
-    if (fragmentButton && !fragmentButton.disabled) {
-      selected = Number(fragmentButton.dataset.fragment);
-      state.selectedFragment = selected;
-      feedback(`已选中：${names[selected]}。选择一个空位放置。`);
-      openVisualPuzzle();
-    } else if (slotButton) {
-      const slot = Number(slotButton.dataset.slot);
-      if (selected === null || selected === undefined) {
-        if (state.visualPlaced[slot]) {
-          selected = `slot:${slot}`;
-          state.selectedFragment = selected;
-          feedback("已选中槽位碎片，可旋转后检查方向。");
-          openVisualPuzzle();
-        } else feedback("请先选择一块残片。", "error");
-        return;
-      }
-      let pieceId = selected;
-      let pieceRotation = 0;
-      if (typeof selected === "string" && selected.startsWith("slot:")) {
-        const from = Number(selected.split(":")[1]);
-        pieceId = state.visualPlaced[from]?.id;
-        pieceRotation = state.visualPlaced[from]?.rotation || 0;
-        state.visualPlaced[from] = null;
-      }
-      if (typeof pieceId === "number" && pieceId >= 0 && pieceId < 4) {
-        state.visualPlaced.forEach((item, index) => { if (item?.id === pieceId) state.visualPlaced[index] = null; });
-        state.visualPlaced[slot] = { id: pieceId, rotation: pieceRotation || state.visualRotations[pieceId] };
-      }
-      selected = null;
-      state.selectedFragment = null;
-      openVisualPuzzle();
-    }
-  });
-  bodyNode.addEventListener("dragstart", (event) => {
-    const piece = event.target.closest("[data-fragment]");
-    if (piece) event.dataTransfer.setData("text/plain", piece.dataset.fragment);
-  });
-  bodyNode.addEventListener("dragover", (event) => { if (event.target.closest("[data-slot]")) event.preventDefault(); });
-  bodyNode.addEventListener("drop", (event) => {
-    const slot = event.target.closest("[data-slot]");
-    if (!slot) return;
-    event.preventDefault();
-    state.visualPlaced.forEach((item, index) => { if (item?.id === Number(event.dataTransfer.getData("text/plain"))) state.visualPlaced[index] = null; });
-    const fragmentId = Number(event.dataTransfer.getData("text/plain"));
-    state.visualPlaced[Number(slot.dataset.slot)] = { id: fragmentId, rotation: state.visualRotations[fragmentId] };
-    selected = null;
-    state.selectedFragment = null;
-    openVisualPuzzle();
-  });
-  modal.querySelector("[data-rotate]").addEventListener("click", () => {
-    if (selected === null || selected === undefined) return feedback("先选择一块残片，再旋转它。", "error");
-    if (typeof selected === "string" && selected.startsWith("slot:")) {
-      const slot = Number(selected.split(":")[1]);
-      if (state.visualPlaced[slot]) state.visualPlaced[slot].rotation = (state.visualPlaced[slot].rotation + 1) % 4;
-    } else state.visualRotations[selected] = (state.visualRotations[selected] + 1) % 4;
-    openVisualPuzzle();
-    feedback("碎片已旋转。检查每条边的纹样方向。", "success");
-  });
-  modal.querySelector("[data-check-visual]").addEventListener("click", () => {
-    if (state.visualPlaced.some((item) => !item)) return feedback("还有残片没有放入空位。", "error");
-    const correct = state.visualPlaced.every((item, slot) => item.id === solutionSlots[slot] && item.rotation === rotations[slot]);
-    if (!correct) {
-      const attempt = state.attempts.visual || 0;
-      state.attempts.visual = attempt + 1;
-      return feedback(data.feedback[Math.min(attempt, data.feedback.length - 1)], "error");
-    }
-    state.puzzles.add("visual");
-    collect(data.revealed_clue.id);
-    feedback("残图修复完成！西侧席位旁显出货袋轮廓，外侧纹样连向水源与亭状建筑。新线索已归档。", "success");
-    renderBehindModal();
-    completeButton("[data-check-visual]", "已完成 · 返回谜题桌", () => { modal.close(); state.activePuzzle = null; render(); });
-  });
 }
 
 function completeButton(selector, text, handler) {
@@ -479,6 +379,10 @@ app.addEventListener("click", (event) => {
   if (!button) return;
   switch (button.dataset.action) {
     case "restart": resetGame(); break;
+    case "menu-reveal":
+      state.menuMuralVanished = true;
+      render();
+      break;
     case "start":
       state.page = "workshop";
       state.dialogue = { speaker: "修复师", lines: [dialogueData.opening.intro, dialogueData.opening.anomaly, dialogueData.opening.only_host] };
