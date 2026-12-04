@@ -28,6 +28,7 @@ const state = freshState();
 function freshState() {
   return {
     page: "menu", menuMuralVanished: false, clues: new Set(), hostSpoken: false, briefing: false, trailUnlocked: false,
+    hostRepeatSeen: false, trustDialogueSeen: false, relationshipDialogueSeen: false,
     puzzles: new Set(), attempts: {}, symbols: new Set(), trust: 0, visitedTrail: false,
     dialogue: null, dialogueIndex: 0, selectedClues: new Set(), activePuzzle: null,
     cipherAnswers: {}, logicEvidence: new Set(), relationshipEvidence: new Set(),
@@ -109,6 +110,10 @@ function renderWorkshop() {
 
 function renderBanquet() {
   const mainText = state.dialogue ? state.dialogue.lines[state.dialogueIndex] : "墙面传来细微的乐声。你伸手靠近那处空席，指尖触到的却不是石壁。";
+  const archiveReady = state.clues.size >= 3 && state.briefing && !state.trailUnlocked;
+  const archiveGuide = state.trailUnlocked ? "已完成位置推理，可在档案中查看收集到的材料。" :
+    (state.clues.size < 3 ? "收集宴席线索后，可在档案中把材料放在一起推理。" :
+      (state.briefing ? "三件线索已齐，打开线索档案关联商队印记与水囊，推断去向。" : "线索已齐，先与女主人交谈听完说明，再关联材料。"));
   const found = [...state.clues].map((id) => clue(id));
   const task = !state.hostSpoken ? "先与女主人交谈，了解宾客消失的异样。" :
     (state.clues.size < 3 ? `调查宴席物件并记录线索。\n\n已记录：${state.clues.size} / 3` :
@@ -120,8 +125,8 @@ function renderBanquet() {
       <aside class="sidebar"><section class="panel"><div class="panel-inner"><div class="panel-title"><h2>当前调查</h2></div><p class="task-copy">${escapeHtml(task)}</p><hr><p class="copy">证人<br>宴会女主人<br><br>对话与材料逐步解锁。</p></div></section></aside>
       <section class="panel scene"><div class="scene-head"><h2>宴席现场</h2><span class="eyebrow">选择一个物件进行检视</span></div>
         <div class="scene-stage">${muralScene()}<div class="hotspots">${objects.map((id) => `<button class="hotspot" data-action="inspect" data-id="${id}">${state.clues.has(id) ? "✓ " : "＋ "}${escapeHtml(clue(id).name)}</button>`).join("")}</div></div>
-        <div class="scene-foot"><div class="dialogue" data-action="advance-dialogue"><span class="speaker">${state.dialogue?.speaker === "女主人" ? `<img class="speaker-portrait" src="${art("characters/hostess.png")}" alt="女主人" loading="lazy">` : ""}${state.dialogue ? escapeHtml(state.dialogue.speaker) : "调查记录"}</span><span class="dialogue-text">${escapeHtml(mainText)}<small>　点击此处可继续</small></span></div>
-          <div class="actions"><button class="btn" data-action="talk">与女主人交谈</button><button class="btn secondary" data-action="archive">线索档案</button></div></div>
+        <div class="scene-foot"><div class="dialogue" data-action="advance-dialogue"><span class="speaker">${state.dialogue?.speaker === "女主人" ? `<img class="speaker-portrait" src="${art("characters/hostess.png")}" alt="女主人" loading="lazy">` : ""}${state.dialogue ? escapeHtml(state.dialogue.speaker) : "调查记录"}</span><span class="dialogue-text">${escapeHtml(mainText)}<small>　点击任意位置继续</small></span></div>
+          <div class="actions archive-actions"><button class="btn" data-action="talk" ${state.dialogue ? "disabled" : ""}>与女主人交谈</button><button class="btn secondary archive-button ${archiveReady ? "archive-ready" : ""}" data-action="archive">线索档案${archiveReady ? " · 关联线索" : ""}</button><small class="archive-guidance">${escapeHtml(archiveGuide)}</small></div></div>
       </section>
       <aside class="sidebar">
         <section class="panel"><div class="panel-inner"><div class="panel-title"><h2>证物目录</h2></div><div class="evidence-list">${found.length ? found.map((item) => `<button class="evidence-row" data-action="inspect" data-id="${item.id}"><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(item.category || "线索")}</small></button>`).join("") : `<div class="empty">尚无证物记录。<br>检视宴席物件后，线索会归入此处。</div>`}</div></div></section>
@@ -153,7 +158,7 @@ function renderTrail() {
         ${state.puzzles.has("relationship") ? `<button class="btn wide" data-action="ending" style="margin-top:10px">${state.endingSeen ? "重看阶段性结尾" : "查看阶段性结尾"}</button>` : ""}
       </div></section>
       <section class="panel"><div class="panel-inner"><div class="panel-title"><h2>调查流程</h2></div><p class="copy">${currentPuzzle ? escapeHtml(currentPuzzle.instruction) : "所有阶段谜题已完成。"}</p><div class="puzzle-list">${cards}</div></div></section>
-      <section class="panel"><div class="panel-inner"><div class="panel-title"><h2>证物目录</h2></div><div class="evidence-list">${evidence.length ? evidence.map((item) => `<div class="evidence-row"><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(item.category || "线索")}</small></div>`).join("") : `<div class="empty">暂无证物。</div>`}</div><hr><p class="copy">女主人对你的信任：${state.trust} / 5</p><p class="eyebrow">关系材料仅代表本案推断，不视为已确认史实。</p></div></section>
+      <section class="panel"><div class="panel-inner"><div class="panel-title"><h2>证物目录</h2></div><div class="evidence-list">${evidence.length ? evidence.map((item) => `<div class="evidence-row"><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(item.category || "线索")}</small></div>`).join("") : `<div class="empty">暂无证物。</div>`}</div><hr><p class="copy">女主人对你的信任：${state.trust} / 5</p></div></section>
     </div><div class="actions" style="margin-top:14px"><button class="btn secondary" data-action="back-banquet">返回宴会厅</button></div></main>`, "第一卷 · 踪迹调查", "旧道 · 绿洲石亭");
 }
 
@@ -271,9 +276,14 @@ function completeButton(selector, text, handler) {
 
 function openCipherPuzzle() {
   const data = puzzleData.cipher;
-  const records = data.records.map((record) => `<article class="record-card"><strong>${escapeHtml(record.title)}</strong><p>${escapeHtml(record.text)}</p><small>图形：${record.symbols.map((id) => data.symbols.find((symbol) => symbol.id === id)?.glyph || "").join(" · ")}</small></article>`).join("");
+  const symbolImage = (id, className = "rubbing-icon") => {
+    const symbol = data.symbols.find((entry) => entry.id === id);
+    return symbol ? `<img class="${className}" src="${art(`evidence/${symbol.clue_id}.png`)}" alt="${escapeHtml(symbol.description)}" loading="lazy">` : "";
+  };
+  const records = data.records.map((record) => `<article class="record-card"><strong>${escapeHtml(record.title)}</strong><p>${escapeHtml(record.text)}</p><div class="record-symbols"><small>图形：</small>${record.symbols.map((id) => symbolImage(id, "record-symbol-icon")).join("")}</div></article>`).join("");
+  const sequence = data.cipher_sequence.map((id) => symbolImage(id, "sequence-icon")).join(`<span aria-hidden="true">·</span>`);
   const rows = data.symbols.map((symbol) => `<div class="symbol-row"><span class="glyph"><img class="rubbing-icon" src="${art(`evidence/${symbol.clue_id}.png`)}" alt="${escapeHtml(symbol.description)}"></span><div><strong>${escapeHtml(symbol.description)}</strong><p class="eyebrow">${state.symbols.has(symbol.id) ? "已拓印并收入档案" : "观察记录中的重复位置"}</p></div><select data-symbol="${symbol.id}" ${state.symbols.has(symbol.id) ? "" : "disabled"}><option value="">选择含义</option>${symbol.options.map((option) => `<option value="${escapeHtml(option)}" ${state.cipherAnswers[symbol.id] === option ? "selected" : ""}>${escapeHtml(option)}</option>`).join("")}</select><button class="btn secondary" data-rub="${symbol.id}" ${state.symbols.has(symbol.id) ? "disabled" : ""}>${state.symbols.has(symbol.id) ? "已拓印" : "拓印"}</button></div>`).join("");
-  modalLayout(data.title, data.instruction, `<div class="record-grid">${records}</div><h3 style="margin-top:18px">拓印与含义</h3>${rows}<p class="hint">待解读序列：${data.cipher_sequence.map((id) => data.symbols.find((symbol) => symbol.id === id)?.glyph || "").join(" · ")}　→　？</p>`, `<button class="btn" data-decode>解读拓印序列</button>`);
+  modalLayout(data.title, "先点击每一行的“拓印”按钮，再对照行记选择符号含义。三个符号都完成拓印和释义后，解读上方序列。", `<div class="cipher-sequence"><strong>待解读序列</strong><div class="sequence-icons">${sequence}<span aria-hidden="true">→　？</span></div></div><div class="record-grid">${records}</div><h3 style="margin-top:18px">拓印与含义</h3>${rows}`, `<button class="btn" data-decode>解读拓印序列</button>`);
   modal.querySelectorAll("[data-rub]").forEach((button) => button.addEventListener("click", () => {
     const symbol = data.symbols.find((entry) => entry.id === button.dataset.rub);
     state.symbols.add(symbol.id);
@@ -301,30 +311,58 @@ function openCipherPuzzle() {
 function openLogicPuzzle() {
   const data = puzzleData.logic;
   const eligible = data.evidence_ids.filter((id) => state.clues.has(id));
+  const requiredCount = data.required_evidence.length;
+  const selectedCount = () => state.logicEvidence.size;
+  const missingRequired = () => data.required_evidence.filter((id) => !state.logicEvidence.has(id));
+  const evidenceCountText = () => `已选 ${selectedCount()} 条 · 必需证据 ${data.required_evidence.length - missingRequired().length} / ${requiredCount}`;
   const evidenceRows = eligible.map((id) => {
     const item = clue(id);
-    return `<label class="clue-select"><input type="checkbox" data-logic-evidence="${id}" ${state.logicEvidence.has(id) ? "checked" : ""}> <strong>${escapeHtml(item.name)}</strong><p>${escapeHtml(item.description)}</p></label>`;
+    const required = data.required_evidence.includes(id);
+    return `<label class="clue-select"><input type="checkbox" data-logic-evidence="${id}" ${state.logicEvidence.has(id) ? "checked" : ""}> <strong>${escapeHtml(item.name)}</strong><small class="logic-evidence-tag ${required ? "required" : "optional"}">${required ? "定位必需" : "补充材料"}</small><p>${escapeHtml(item.description)}</p></label>`;
   }).join("");
   const locations = data.locations.map((name) => `<button class="btn map-place" data-location="${escapeHtml(name)}">${escapeHtml(name)}</button>`).join("");
-  modalLayout(data.title, data.instruction, `<div class="puzzle-workspace"><section><h3>放入推理栏的证据</h3><div class="evidence-list">${evidenceRows}</div></section><section><h3>路线图 · 选择最符合的地点</h3><div class="map-board">${locations}</div></section></div>`, `<span class="eyebrow">证据数：${state.logicEvidence.size} / ${data.required_evidence.length}</span>`);
+  const requiredNames = data.required_evidence.map((id) => clue(id).name).join("、");
+  const instructions = `请找齐 ${requiredCount} 条定位必需证据：${requiredNames}。勾选齐全后，点击地图上的地点。成功会显示结论，并开放返回调查桌的按钮。`;
+  const initialStatus = missingRequired().length
+    ? `已选 ${selectedCount()} 条。还需定位必需证据：${missingRequired().map((id) => clue(id).name).join("、")}。`
+    : `必需证据已齐（${requiredCount} / ${requiredCount}），现在点击地图地点完成定位。`;
+  modalLayout(data.title, instructions, `<p class="logic-status hint" aria-live="polite">${initialStatus}</p><div class="puzzle-workspace"><section><h3>推理栏 · 勾选定位必需证据</h3><div class="evidence-list">${evidenceRows}</div></section><section><h3>路线图 · 选择最符合的地点</h3><div class="map-board">${locations}</div><p class="logic-status logic-status-map hint" aria-live="polite">${missingRequired().length ? `先勾选必需证据（${requiredCount} 条），再点击地图地点。` : "必需证据已齐，可以点击地图地点。"}</p></section></div>`, `<span class="eyebrow logic-evidence-count">${evidenceCountText()}</span>`);
+  const updateLogicStatus = (message) => {
+    const missing = missingRequired();
+    const text = message || (missing.length === 0
+      ? `必需证据已齐（${requiredCount} / ${requiredCount}）。现在点击地图地点完成定位。`
+      : `已选 ${selectedCount()} 条；还需定位必需证据：${missing.map((id) => clue(id).name).join("、")}。`);
+    modal.querySelectorAll(".logic-status").forEach((status) => {
+      status.textContent = text;
+      status.classList.toggle("success", message?.startsWith("推理成功") || false);
+      status.classList.toggle("error", message?.startsWith("还差") || message?.startsWith("还缺") || message?.startsWith("地点") || false);
+    });
+  };
   modal.querySelectorAll("[data-logic-evidence]").forEach((input) => input.addEventListener("change", () => {
     if (input.checked) state.logicEvidence.add(input.dataset.logicEvidence); else state.logicEvidence.delete(input.dataset.logicEvidence);
-    const count = modal.querySelector(".modal-actions .eyebrow");
-    if (count) count.textContent = `证据数：${state.logicEvidence.size} / ${data.required_evidence.length}`;
+    const count = modal.querySelector(".logic-evidence-count");
+    if (count) count.textContent = evidenceCountText();
+    updateLogicStatus();
   }));
   modal.querySelectorAll("[data-location]").forEach((button) => button.addEventListener("click", () => {
-    const allEvidence = data.required_evidence.every((id) => state.logicEvidence.has(id));
-    if (button.dataset.location !== data.correct_location || !allEvidence) {
+    const missing = missingRequired();
+    if (missing.length) {
+      updateLogicStatus(`还缺定位必需证据：${missing.map((id) => clue(id).name).join("、")}。`);
+      return;
+    }
+    if (button.dataset.location !== data.correct_location) {
       const attempt = state.attempts.logic || 0;
       state.attempts.logic = attempt + 1;
-      return feedback(data.feedback[Math.min(attempt, data.feedback.length - 1)], "error");
+      updateLogicStatus(`地点不符合必需证据。${data.feedback[Math.min(attempt, data.feedback.length - 1)]}`);
+      return;
     }
     completePuzzle("logic", data.revealed_clue.id);
-    feedback("证据交叉吻合：西侧绿洲石亭最符合路线、图像和拓印。", "success");
+    updateLogicStatus(`推理成功：${data.correct_location}符合路线、旅途需求与拓印记录。结论已收入档案，请继续下一项调查。`);
     renderBehindModal();
     modal.querySelectorAll("[data-location]").forEach((choice) => { choice.disabled = true; });
+    modal.querySelectorAll("[data-logic-evidence]").forEach((input) => { input.disabled = true; });
     const actions = modal.querySelector(".modal-actions");
-    actions.innerHTML = `<button class="btn" data-close-puzzle>完成 · 返回谜题桌</button>`;
+    actions.innerHTML = `<button class="btn" data-close-puzzle>继续 · 返回调查桌</button>`;
     actions.querySelector("button").addEventListener("click", () => { modal.close(); state.activePuzzle = null; render(); });
   }));
 }
@@ -406,6 +444,7 @@ app.addEventListener("click", (event) => {
       openInspect(button.dataset.id);
       break;
     case "talk":
+      if (state.dialogue) return;
       if (!state.hostSpoken) {
         state.hostSpoken = true;
         state.trust = Math.max(1, state.trust);
@@ -415,9 +454,19 @@ app.addEventListener("click", (event) => {
         state._pendingBriefing = true;
         return startDialogue("女主人", dialogueData.host_puzzle_briefing);
       }
-      if (state.puzzles.has("relationship")) return startDialogue("女主人", dialogueData.host_after_relationship);
-      if (state.trust >= 3) return startDialogue("女主人", dialogueData.host_trust_growing);
-      startDialogue("女主人", dialogueData.host_repeat);
+      if (state.puzzles.has("relationship") && !state.relationshipDialogueSeen) {
+        state.relationshipDialogueSeen = true;
+        state.trustDialogueSeen = true;
+        return startDialogue("女主人", dialogueData.host_after_relationship);
+      }
+      if (state.trust >= 3 && !state.trustDialogueSeen) {
+        state.trustDialogueSeen = true;
+        return startDialogue("女主人", dialogueData.host_trust_growing);
+      }
+      if (!state.briefing && !state.hostRepeatSeen) {
+        state.hostRepeatSeen = true;
+        return startDialogue("女主人", dialogueData.host_repeat);
+      }
       break;
     case "archive": openArchive(); break;
     case "go-trail": state.page = "trail"; render(); break;
