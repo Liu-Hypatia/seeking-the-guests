@@ -6,6 +6,17 @@ const [clueData, puzzleData, dialogueData] = await Promise.all([
 
 const app = document.querySelector("#app");
 const modal = document.querySelector("#modal");
+const art = (path) => `../assets/art/${path}`;
+const clueArt = {
+  invitation: "evidence/invitation.png",
+  caravan_mark: "evidence/caravan_mark.png",
+  waterskin: "evidence/waterskin.png",
+  rubbing_spiral: "evidence/rubbing_spiral.png",
+  rubbing_wave: "evidence/rubbing_wave.png",
+  rubbing_arch: "evidence/rubbing_arch.png",
+  goods_ledger: "evidence/goods_ledger.png",
+  wrapped_bundle: "evidence/wrapped_bundle.png",
+};
 const clues = new Map((clueData.clues || []).map((clue) => [clue.id, clue]));
 for (const clue of puzzleData.clues || []) clues.set(clue.id, clue);
 
@@ -64,9 +75,8 @@ function shell(content, title, location, showProgress = true) {
 }
 
 function muralScene(hostOnly = false) {
-  const figures = hostOnly ? ["女主人"] : ["宾客", "宾客", "宾客", "女主人"];
-  return `<div class="mural-arches"><i class="arch"></i><i class="arch"></i><i class="arch"></i><i class="arch"></i></div>
-    <div class="mural-figures">${figures.map((name, index) => `<div class="figure ${name === "女主人" ? "host" : (hostOnly ? "faded" : "faded")}"><i class="head"></i><span>${name}</span></div>`).join("")}</div>`;
+  const image = hostOnly ? "banquet_mural_vanished.png" : "banquet_mural_full.png";
+  return `<img class="mural-image" src="${art(image)}" alt="${hostOnly ? "宾客消失后只留下女主人的宴会壁画" : "宾客齐全的宴会壁画"}">`;
 }
 
 function renderMenu() {
@@ -88,7 +98,7 @@ function renderWorkshop() {
     <div class="layout">
       <aside class="sidebar"><section class="panel"><div class="panel-inner"><div class="panel-title"><h2>修复记录</h2></div><p class="task-copy">工作对象<br>宴会场景壁画</p><p class="copy">当前异常<br>画中宾客轮廓正在淡去。</p></div></section></aside>
       <section class="panel scene"><div class="scene-head"><h2>宴会壁画　/　现场记录</h2><span class="eyebrow">画中人物状态异常</span></div>
-        <div class="scene-stage">${muralScene(state.dialogueIndex >= 2)}<div class="cover-caption">现代修复室中的壁画局部</div></div>
+        <div class="scene-stage workshop-stage">${muralScene(state.dialogueIndex >= 2)}<div class="cover-caption">现代修复室中的壁画记录</div></div>
         <div class="scene-foot"><div class="dialogue" data-action="advance-dialogue"><span class="speaker">修复师</span><span class="dialogue-text">${escapeHtml(text)}<small>　点击任意位置继续</small></span></div>
         <button class="btn" data-action="workshop-next">${state.dialogueIndex < 2 ? "继续观察" : "触碰壁画，进入宴会厅"}</button></div>
       </section>
@@ -112,7 +122,7 @@ function renderBanquet() {
       <aside class="sidebar"><section class="panel"><div class="panel-inner"><div class="panel-title"><h2>当前调查</h2></div><p class="task-copy">${escapeHtml(task)}</p><hr><p class="copy">证人<br>宴会女主人<br><br>对话与材料逐步解锁。</p></div></section></aside>
       <section class="panel scene"><div class="scene-head"><h2>宴席现场</h2><span class="eyebrow">选择一个物件进行检视</span></div>
         <div class="scene-stage">${muralScene()}<div class="hotspots">${objects.map((id) => `<button class="hotspot" data-action="inspect" data-id="${id}">${state.clues.has(id) ? "✓ " : "＋ "}${escapeHtml(clue(id).name)}</button>`).join("")}</div></div>
-        <div class="scene-foot"><div class="dialogue" data-action="advance-dialogue"><span class="speaker">${state.dialogue ? escapeHtml(state.dialogue.speaker) : "调查记录"}</span><span class="dialogue-text">${escapeHtml(mainText)}<small>　点击此处可继续</small></span></div>
+        <div class="scene-foot"><div class="dialogue" data-action="advance-dialogue"><span class="speaker">${state.dialogue?.speaker === "女主人" ? `<img class="speaker-portrait" src="${art("characters/hostess.png")}" alt="女主人" loading="lazy">` : ""}${state.dialogue ? escapeHtml(state.dialogue.speaker) : "调查记录"}</span><span class="dialogue-text">${escapeHtml(mainText)}<small>　点击此处可继续</small></span></div>
           <div class="actions"><button class="btn" data-action="talk">与女主人交谈</button><button class="btn secondary" data-action="archive">线索档案</button></div></div>
       </section>
       <aside class="sidebar">
@@ -138,6 +148,7 @@ function renderTrail() {
   const stageDesc = !state.trailUnlocked ? "尚未推得踪迹区域。" : finished < 4 ? `调查进度：${finished} / 4。按档案顺序逐关推进。` : "四关调查完成。材料支持两人曾保持往来，也有一件未了之事；其他经过仍不能确认。";
   app.innerHTML = shell(`<main class="main"><div class="page-heading"><h1>于阗商人 · 踪迹调查</h1><span class="eyebrow">调查流程　${finished} / 4</span></div>
     <div class="progress-steps">${puzzleOrder.map((id, index) => `<div class="step ${state.puzzles.has(id) ? "done" : id === currentId ? "active" : ""}">${puzzleDigits[index]}　${puzzleNames[id]}</div>`).join("")}</div>
+    <div class="trail-scene-art"><img src="${art("trail_oasis.png")}" alt="西侧绿洲石亭与浅水" loading="lazy"></div>
     <div class="trail-layout">
       <section class="panel"><div class="panel-inner"><div class="panel-title"><h2>案情简报</h2></div><p class="task-copy">${escapeHtml(stageDesc)}</p><p class="copy">先看图像，再读符号；位置有据后，再分析人物材料。</p>
         ${state.puzzles.has("logic") && !state.discoverySeen ? `<button class="btn wide" data-action="discovery">检查石亭遗留物</button>` : (state.discoverySeen ? `<p class="copy">遗留物已收入档案。</p>` : "")}
@@ -198,7 +209,8 @@ function modalLayout(title, instruction, body, action) {
 function openInspect(id) {
   const item = clue(id);
   const already = state.clues.has(id);
-  modalLayout(`物件检视 · ${item.name}`, item.investigation || item.description, `<div class="hint">观察痕迹只能提供部分信息。将它与其他材料对照后再下结论。</div>`, `<button class="btn" data-collect="${id}" ${already ? "disabled" : ""}>${already ? "已收入档案" : "记录为线索"}</button>`);
+  const illustration = clueArt[id] ? `<img class="evidence-illustration" src="${art(clueArt[id])}" alt="${escapeHtml(item.name)}" loading="lazy">` : "";
+  modalLayout(`物件检视 · ${item.name}`, item.investigation || item.description, `${illustration}<div class="hint">观察痕迹只能提供部分信息。将它与其他材料对照后再下结论。</div>`, `<button class="btn" data-collect="${id}" ${already ? "disabled" : ""}>${already ? "已收入档案" : "记录为线索"}</button>`);
   modal.querySelector("[data-collect]").addEventListener("click", (event) => {
     collect(event.currentTarget.dataset.collect);
     feedback("已加入证物目录。", "success");
@@ -271,7 +283,7 @@ function openVisualPuzzle() {
     const edgeText = edges[index].map((edge, side) => `${["上", "右", "下", "左"][(side + displayedRotation) % 4]}:${edgeNames[edge]}`).join("　");
     return `<button class="fragment ${selected === index ? "selected" : ""}" draggable="true" data-fragment="${index}" ${placedIndex >= 0 ? "disabled" : ""}><strong>${escapeHtml(name)}</strong><small>${edgeText}</small></button>`;
   }).join("");
-  const body = `<div class="puzzle-workspace"><section><h3>散落的壁画碎片</h3><p class="eyebrow">可拖动，或先点碎片再点放置槽</p><div class="fragment-list" id="fragment-list">${fragmentMarkup()}</div></section><section><h3>宴席图 · 放置槽</h3><p class="eyebrow">观察四边纹样，匹配连续图案</p><div class="slots" id="slots">${slotMarkup()}</div></section></div>`;
+  const body = `<img class="puzzle-mural-preview" src="${art("banquet_mural_full.png")}" alt="待修复的宴席壁画" loading="lazy"><div class="puzzle-workspace"><section><h3>散落的壁画碎片</h3><p class="eyebrow">可拖动，或先点碎片再点放置槽</p><div class="fragment-list" id="fragment-list">${fragmentMarkup()}</div></section><section><h3>宴席图 · 放置槽</h3><p class="eyebrow">观察四边纹样，匹配连续图案</p><div class="slots" id="slots">${slotMarkup()}</div></section></div>`;
   modalLayout(data.title, data.instruction, body, `<button class="btn secondary" data-rotate>旋转所选碎片 90°</button><button class="btn" data-check-visual>检查拼合</button>`);
   const bodyNode = modal.querySelector(".modal-body");
   bodyNode.addEventListener("click", (event) => {
@@ -360,7 +372,7 @@ function completeButton(selector, text, handler) {
 function openCipherPuzzle() {
   const data = puzzleData.cipher;
   const records = data.records.map((record) => `<article class="record-card"><strong>${escapeHtml(record.title)}</strong><p>${escapeHtml(record.text)}</p><small>图形：${record.symbols.map((id) => data.symbols.find((symbol) => symbol.id === id)?.glyph || "").join(" · ")}</small></article>`).join("");
-  const rows = data.symbols.map((symbol) => `<div class="symbol-row"><span class="glyph">${escapeHtml(symbol.glyph)}</span><div><strong>${escapeHtml(symbol.description)}</strong><p class="eyebrow">${state.symbols.has(symbol.id) ? "已拓印并收入档案" : "观察记录中的重复位置"}</p></div><select data-symbol="${symbol.id}" ${state.symbols.has(symbol.id) ? "" : "disabled"}><option value="">选择含义</option>${symbol.options.map((option) => `<option value="${escapeHtml(option)}" ${state.cipherAnswers[symbol.id] === option ? "selected" : ""}>${escapeHtml(option)}</option>`).join("")}</select><button class="btn secondary" data-rub="${symbol.id}" ${state.symbols.has(symbol.id) ? "disabled" : ""}>${state.symbols.has(symbol.id) ? "已拓印" : "拓印"}</button></div>`).join("");
+  const rows = data.symbols.map((symbol) => `<div class="symbol-row"><span class="glyph"><img class="rubbing-icon" src="${art(`evidence/${symbol.clue_id}.png`)}" alt="${escapeHtml(symbol.description)}"></span><div><strong>${escapeHtml(symbol.description)}</strong><p class="eyebrow">${state.symbols.has(symbol.id) ? "已拓印并收入档案" : "观察记录中的重复位置"}</p></div><select data-symbol="${symbol.id}" ${state.symbols.has(symbol.id) ? "" : "disabled"}><option value="">选择含义</option>${symbol.options.map((option) => `<option value="${escapeHtml(option)}" ${state.cipherAnswers[symbol.id] === option ? "selected" : ""}>${escapeHtml(option)}</option>`).join("")}</select><button class="btn secondary" data-rub="${symbol.id}" ${state.symbols.has(symbol.id) ? "disabled" : ""}>${state.symbols.has(symbol.id) ? "已拓印" : "拓印"}</button></div>`).join("");
   modalLayout(data.title, data.instruction, `<div class="record-grid">${records}</div><h3 style="margin-top:18px">拓印与含义</h3>${rows}<p class="hint">待解读序列：${data.cipher_sequence.map((id) => data.symbols.find((symbol) => symbol.id === id)?.glyph || "").join(" · ")}　→　？</p>`, `<button class="btn" data-decode>解读拓印序列</button>`);
   modal.querySelectorAll("[data-rub]").forEach((button) => button.addEventListener("click", () => {
     const symbol = data.symbols.find((entry) => entry.id === button.dataset.rub);
@@ -419,7 +431,7 @@ function openLogicPuzzle() {
 
 function openRelationshipPuzzle() {
   const data = puzzleData.relationship;
-  const cards = data.evidence.map((item) => `<button class="evidence-card ${state.relationshipEvidence.has(item.id) ? "selected" : ""}" data-relationship-evidence="${item.id}"><strong>${escapeHtml(item.title)}</strong><p>${escapeHtml(item.text)}</p></button>`).join("");
+  const cards = data.evidence.map((item) => `<button class="evidence-card ${state.relationshipEvidence.has(item.id) ? "selected" : ""}" data-relationship-evidence="${item.id}">${item.id === "goods_ledger" ? `<img class="relationship-art" src="${art("evidence/goods_ledger.png")}" alt="货物记录" loading="lazy">` : ""}<strong>${escapeHtml(item.title)}</strong><p>${escapeHtml(item.text)}</p></button>`).join("");
   const conclusions = data.conclusions.map((conclusion) => `<option value="${escapeHtml(conclusion)}">${escapeHtml(conclusion)}</option>`).join("");
   modalLayout(data.title, data.instruction, `<div class="evidence-cards">${cards}</div><label for="relationship-conclusion" style="display:block;margin-top:16px">你认为材料最多支持哪个结论？</label><select id="relationship-conclusion" style="width:100%;margin-top:8px"><option value="">选择一项结论</option>${conclusions}</select><p class="hint" style="margin-top:10px">这些便笺、记录与行记均为本谜题的虚构材料，不代表已定剧情或历史事实。</p>`, `<button class="btn" data-submit-relationship>整理证据并提交推断</button>`);
   modal.querySelectorAll("[data-relationship-evidence]").forEach((button) => button.addEventListener("click", () => {
@@ -446,7 +458,7 @@ function openRelationshipPuzzle() {
 
 function openDiscovery() {
   const text = dialogueData.trail_discovery;
-  modalLayout("石亭旁的发现", text.join("\n\n"), `<div class="hint">包布没有姓名或印记，不能据此确认物主。</div>`, `<button class="btn" data-collect-bundle>收入线索档案</button>`);
+  modalLayout("石亭旁的发现", text.join("\n\n"), `<img class="evidence-illustration bundle-illustration" src="${art("evidence/wrapped_bundle.png")}" alt="折叠的包布" loading="lazy"><div class="hint">包布没有姓名或印记，不能据此确认物主。</div>`, `<button class="btn" data-collect-bundle>收入线索档案</button>`);
   modal.querySelector("[data-collect-bundle]").addEventListener("click", () => {
     collect("wrapped_bundle");
     state.discoverySeen = true;
